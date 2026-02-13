@@ -6,9 +6,8 @@ Playwright automation that fills job application forms across multiple ATS platf
 
 ## Demo
 
-<!-- Placeholder: add your demonstrating video link here -->
+https://github.com/user-attachments/assets/d67e6903-8d88-4a3a-aea6-de51c42d6995
 
-**[Demo video will be added here]**
 
 ---
 
