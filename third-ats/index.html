@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Initech Inc - Application</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Trebuchet MS", sans-serif; background: #1e3a5f; color: #333; min-height: 100vh; padding: 24px; }
+    .initech-wrap { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); overflow: hidden; }
+    .initech-header { background: linear-gradient(90deg, #2d5a87, #1e3a5f); color: #fff; padding: 24px; text-align: center; }
+    .initech-header h1 { font-size: 22px; margin-bottom: 4px; }
+    .initech-header .role { font-size: 14px; opacity: 0.9; }
+    .tabs { display: flex; background: #e8eef4; border-bottom: 2px solid #2d5a87; }
+    .tabs .tab { flex: 1; padding: 14px; text-align: center; cursor: pointer; font-weight: 600; color: #555; }
+    .tabs .tab.active { background: #fff; color: #1e3a5f; border-bottom: 2px solid #fff; margin-bottom: -2px; }
+    .tabs .tab:hover:not(.active) { background: #dde4eb; }
+    .tab-panel { display: none; padding: 24px; }
+    .tab-panel.active { display: block; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 4px; }
+    .field label .req { color: #c00; }
+    .field input[type="text"], .field input[type="email"], .field input[type="tel"], .field input[type="url"], .field input[type="date"], .field select, .field textarea { width: 100%; padding: 10px 12px; border: 2px solid #ccc; border-radius: 6px; font-size: 14px; }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #2d5a87; }
+    .field textarea { min-height: 100px; resize: vertical; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .file-zone { border: 2px dashed #ccc; border-radius: 8px; padding: 20px; text-align: center; background: #fafafa; }
+    .file-zone.has-file { border-color: #2d5a87; background: #e8f4fc; }
+    .skills-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skills-grid label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .submit-area { padding: 24px; border-top: 1px solid #eee; }
+    .submit-area button { width: 100%; padding: 14px; background: #2d5a87; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .submit-area button:hover { background: #1e3a5f; }
+    .success-panel { display: none; padding: 48px 24px; text-align: center; }
+    .success-panel.visible { display: block; }
+    .success-panel .icon { font-size: 48px; color: #2d5a87; margin-bottom: 16px; }
+    .success-panel h2 { color: #1e3a5f; margin-bottom: 8px; }
+    .success-panel .t-ref { font-size: 18px; font-weight: 700; color: #2d5a87; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="initech-wrap">
+    <div class="initech-header">
+      <h1>Initech Inc</h1>
+      <p class="role">Software Engineer — Apply</p>
+    </div>
+
+    <form id="t-form">
+      <div class="tabs">
+        <div class="tab active" data-tab="personal">Personal</div>
+        <div class="tab" data-tab="experience">Experience</div>
+        <div class="tab" data-tab="additional">Additional</div>
+      </div>
+
+      <div id="t-panel-personal" class="tab-panel active">
+        <div class="field field-row">
+          <div class="field"><label for="t-fname">First Name <span class="req">*</span></label><input type="text" id="t-fname" name="firstName" required /></div>
+          <div class="field"><label for="t-lname">Last Name <span class="req">*</span></label><input type="text" id="t-lname" name="lastName" required /></div>
+        </div>
+        <div class="field"><label for="t-email">Email <span class="req">*</span></label><input type="email" id="t-email" name="email" required /></div>
+        <div class="field"><label for="t-phone">Phone <span class="req">*</span></label><input type="tel" id="t-phone" name="phone" required /></div>
+        <div class="field"><label for="t-location">Location <span class="req">*</span></label><input type="text" id="t-location" name="location" required /></div>
+        <div class="field"><label for="t-linkedin">LinkedIn</label><input type="url" id="t-linkedin" name="linkedin" /></div>
+        <div class="field"><label for="t-portfolio">Portfolio / GitHub</label><input type="url" id="t-portfolio" name="portfolio" /></div>
+      </div>
+
+      <div id="t-panel-experience" class="tab-panel">
+        <div class="field">
+          <label>Resume <span class="req">*</span></label>
+          <div class="file-zone" id="t-resume-zone">
+            <input type="file" id="t-resume" name="resume" accept=".pdf,.doc,.docx" required />
+            <p>Drop resume here or click to browse</p>
+            <span id="t-resume-name"></span>
+          </div>
+        </div>
+        <div class="field field-row">
+          <div class="field"><label for="t-experience">Experience <span class="req">*</span></label>
+            <select id="t-experience" name="experience" required>
+              <option value="">Select</option>
+              <option value="0-1">0-1 years</option>
+              <option value="1-3">1-3 years</option>
+              <option value="3-5">3-5 years</option>
+              <option value="5-10">5-10 years</option>
+              <option value="10+">10+ years</option>
+            </select>
+          </div>
+          <div class="field"><label for="t-education">Education <span class="req">*</span></label>
+            <select id="t-education" name="education" required>
+              <option value="">Select</option>
+              <option value="high-school">High School</option>
+              <option value="associates">Associate's</option>
+              <option value="bachelors">Bachelor's</option>
+              <option value="masters">Master's</option>
+              <option value="phd">PhD</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label for="t-school">School / University <span class="req">*</span></label><input type="text" id="t-school" name="school" required /></div>
+        <div class="field">
+          <label>Skills <span class="req">*</span></label>
+          <div class="skills-grid" id="t-skills">
+            <label><input type="checkbox" name="skills" value="javascript" /> JavaScript</label>
+            <label><input type="checkbox" name="skills" value="typescript" /> TypeScript</label>
+            <label><input type="checkbox" name="skills" value="python" /> Python</label>
+            <label><input type="checkbox" name="skills" value="react" /> React</label>
+            <label><input type="checkbox" name="skills" value="nodejs" /> Node.js</label>
+            <label><input type="checkbox" name="skills" value="sql" /> SQL</label>
+            <label><input type="checkbox" name="skills" value="git" /> Git</label>
+            <label><input type="checkbox" name="skills" value="docker" /> Docker</label>
+          </div>
+        </div>
+      </div>
+
+      <div id="t-panel-additional" class="tab-panel">
+        <div class="field">
+          <label>Work authorized in this country? <span class="req">*</span></label>
+          <div>
+            <label><input type="radio" name="t-work-auth" value="yes" required /> Yes</label>
+            <label><input type="radio" name="t-work-auth" value="no" /> No</label>
+          </div>
+        </div>
+        <div class="field"><label for="t-start-date">Earliest Start Date <span class="req">*</span></label><input type="date" id="t-start-date" name="startDate" required /></div>
+        <div class="field"><label for="t-salary">Salary expectation (optional)</label><input type="text" id="t-salary" name="salary" placeholder="e.g. 85000" /></div>
+        <div class="field"><label for="t-referral">How did you hear about us? <span class="req">*</span></label>
+          <select id="t-referral" name="referral" required>
+            <option value="">Select</option>
+            <option value="linkedin">LinkedIn</option>
+            <option value="company-website">Company Website</option>
+            <option value="job-board">Job Board</option>
+            <option value="referral">Referral</option>
+            <option value="university">University</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="field"><label for="t-cover">Why do you want to join Initech? <span class="req">*</span></label><textarea id="t-cover" name="coverLetter" required></textarea></div>
+        <div class="field"><label><input type="checkbox" id="t-consent" name="consent" required /> I confirm the information is accurate. <span class="req">*</span></label></div>
+      </div>
+
+      <div class="submit-area">
+        <button type="submit" id="t-submit">Submit Application</button>
+      </div>
+    </form>
+
+    <div class="success-panel" id="t-success">
+      <div class="icon">&#10003;</div>
+      <h2>Application Received</h2>
+      <p>Thank you for applying to Initech Inc.</p>
+      <p class="t-ref" id="t-confirmation">REF-</p>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var form = document.getElementById("t-form");
+      var tabs = document.querySelectorAll(".tabs .tab");
+      var panels = document.querySelectorAll(".tab-panel");
+
+      tabs.forEach(function(tab) {
+        tab.addEventListener("click", function() {
+          var name = this.getAttribute("data-tab");
+          tabs.forEach(function(t) { t.classList.remove("active"); });
+          panels.forEach(function(p) {
+            p.classList.remove("active");
+            if (p.id === "t-panel-" + name) p.classList.add("active");
+          });
+          this.classList.add("active");
+        });
+      });
+
+      document.getElementById("t-resume").addEventListener("change", function() {
+        var name = this.files[0] ? this.files[0].name : "";
+        document.getElementById("t-resume-name").textContent = name;
+        document.getElementById("t-resume-zone").classList.toggle("has-file", !!name);
+      });
+
+      form.addEventListener("submit", function(e) {
+        e.preventDefault();
+        var skills = document.querySelectorAll("#t-skills input:checked");
+        if (skills.length === 0) {
+          alert("Please select at least one skill.");
+          return;
+        }
+        var btn = document.getElementById("t-submit");
+        btn.disabled = true;
+        btn.textContent = "Submitting...";
+        setTimeout(function() {
+          var ref = "REF-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).substring(2, 6);
+          document.getElementById("t-confirmation").textContent = ref;
+          form.style.display = "none";
+          document.querySelector(".submit-area").style.display = "none";
+          document.getElementById("t-success").classList.add("visible");
+        }, 1500);
+      });
+    })();
+  </script>
+</body>
+</html>

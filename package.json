@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "serve": "npx serve mock-ats -p 3939",
+    "serve:third": "npx serve third-ats -p 3940",
     "start": "npx tsx src/automator.ts"
   },
   "dependencies": {

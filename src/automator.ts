@@ -1,55 +1,89 @@
 import { chromium } from "playwright";
 import { sampleProfile } from "./profile";
 import type { ApplicationResult, UserProfile } from "./types";
+import type { ATSAdapter } from "./platforms/types";
+import { acmeAdapter } from "./platforms/acme";
+import { globexAdapter } from "./platforms/globex";
+import { initechAdapter } from "./platforms/initech";
 
 /**
- * ============================================================
- * TSENTA TAKE-HOME ASSESSMENT - ATS Form Automator
- * ============================================================
- *
- * Your task: Build an automation system that can fill out job
- * application forms across MULTIPLE ATS platforms using Playwright.
- *
- * There are two mock forms to automate:
- *
- *   1. Acme Corp    → http://localhost:3939/acme.html
- *      Multi-step form with progress bar, typeahead, checkboxes,
- *      radio buttons, conditional fields, file upload
- *
- *   2. Globex Corp  → http://localhost:3939/globex.html
- *      Single-page accordion form with toggle switches, chip
- *      selectors, salary slider, datalist, different selectors
- *
- * Your code should handle BOTH forms with a shared architecture.
- * Read the README for full instructions and evaluation criteria.
+ * Registry: URL path pattern -> adapter. Used to resolve which ATS we're on.
+ * String pattern matches against full URL (e.g. "3940"); RegExp matches pathname.
  */
+const ADAPTER_REGISTRY: Array<{ pattern: RegExp | string; adapter: ATSAdapter }> = [
+  { pattern: /acme\.html/i, adapter: acmeAdapter },
+  { pattern: /globex\.html/i, adapter: globexAdapter },
+  { pattern: "3940", adapter: initechAdapter },
+];
+
+function getAdapterForUrl(url: string): ATSAdapter | null {
+  try {
+    const pathname = new URL(url).pathname;
+    for (const { pattern, adapter } of ADAPTER_REGISTRY) {
+      const match = typeof pattern === "string" ? url.includes(pattern) : pattern.test(pathname);
+      if (match) return adapter;
+    }
+  } catch {
+    // invalid url
+  }
+  return null;
+}
 
 const BASE_URL = "http://localhost:3939";
+
+const DEFAULT_RESUME_PATH = "fixtures/sample-resume.pdf";
+
+/** Set SHOW_BROWSER=1 or HEADLESS=0 to see the browser window and watch both forms. */
+const headless = !(process.env.SHOW_BROWSER === "1" || process.env.HEADLESS === "0");
 
 async function applyToJob(
   url: string,
   profile: UserProfile
 ): Promise<ApplicationResult> {
   const startTime = Date.now();
+  const adapter = getAdapterForUrl(url);
 
-  // TODO: Implement your automation here
-  //
-  // Think about:
-  //   - How do you detect which ATS/form you're on?
-  //   - How do you share logic for common field types (text, dropdown, file upload)
-  //     while handling platform-specific differences (typeahead vs datalist,
-  //     checkboxes vs chips, radio buttons vs toggles)?
-  //   - How would a third ATS be added without rewriting everything?
+  if (!adapter) {
+    return {
+      success: false,
+      error: `No adapter registered for URL: ${url}`,
+      durationMs: Date.now() - startTime,
+    };
+  }
 
-  throw new Error("Not implemented — this is your task!");
+  console.log("  Launching browser...");
+  const browser = await chromium.launch({ headless });
+
+  try {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+
+    console.log(`  Navigating to ${url}...`);
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+
+    const result = await adapter.fillAndSubmit(page, profile, {
+      resumePath: DEFAULT_RESUME_PATH,
+    });
+
+    await context.close();
+    return result;
+  } finally {
+    await browser.close();
+  }
 }
 
-// ── Entry point ──────────────────────────────────────────────
 async function main() {
+  const THIRD_ATS_URL = "http://localhost:3940/";
   const targets = [
     { name: "Acme Corp", url: `${BASE_URL}/acme.html` },
     { name: "Globex Corporation", url: `${BASE_URL}/globex.html` },
+    { name: "Initech Inc", url: THIRD_ATS_URL },
   ];
+
+  if (headless) {
+    console.log("Tip: run with SHOW_BROWSER=1 to see the browser and watch all forms.\n");
+  }
+  console.log("Optional: run `npm run serve:third` in another terminal to enable the third ATS (Initech).\n");
 
   for (const target of targets) {
     console.log(`\n--- Applying to ${target.name} ---`);
