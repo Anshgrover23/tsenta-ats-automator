@@ -74,16 +74,19 @@ async function applyToJob(
 
 async function main() {
   const THIRD_ATS_URL = "http://localhost:3940/";
+  const includeThird = process.env.RUN_THIRD_ATS === "1";
   const targets = [
     { name: "Acme Corp", url: `${BASE_URL}/acme.html` },
     { name: "Globex Corporation", url: `${BASE_URL}/globex.html` },
-    { name: "Initech Inc", url: THIRD_ATS_URL },
+    ...(includeThird ? [{ name: "Initech Inc", url: THIRD_ATS_URL }] : []),
   ];
 
   if (headless) {
-    console.log("Tip: run with SHOW_BROWSER=1 to see the browser and watch all forms.\n");
+    console.log("Tip: run with SHOW_BROWSER=1 to see the browser.\n");
   }
-  console.log("Optional: run `npm run serve:third` in another terminal to enable the third ATS (Initech).\n");
+  if (!includeThird) {
+    console.log("Tip: to include the third form (Initech), run `npm run serve:third` then `RUN_THIRD_ATS=1 npm start`.\n");
+  }
 
   for (const target of targets) {
     console.log(`\n--- Applying to ${target.name} ---`);

@@ -21,7 +21,7 @@ npm run serve    # terminal 1: mock forms on :3939
 npm start        # terminal 2: run automator
 ```
 
-For the third form (Initech): run `npm run serve:third` in another terminal, then `npm start`. Use `SHOW_BROWSER=1` to watch the browser.
+Third form (Initech): run `npm run serve:third` in another terminal, then `RUN_THIRD_ATS=1 npm start`. By default only Acme and Globex run. Use `SHOW_BROWSER=1` to watch the browser.
 
 ---
 
